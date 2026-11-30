@@ -196,7 +196,7 @@
   });
   if(/[?&]sent=1/.test(window.location.search)){
     document.getElementById('formMsg').classList.add('on');
-    if(window.history && history.replaceState){ history.replaceState(null, '', window.location.pathname + '#contact'); }
+    if(window.history && history.replaceState){ history.replaceState(null, '', window.location.pathname); }
   }
 
   /* --- barra de progreso de scroll --- */
@@ -269,4 +269,21 @@
       t2 = setTimeout(function(){ card.classList.remove('autobefore'); if(shown === card) shown = null; }, 2000);
     }, 800);
   }, 200);
+})();
+
+/* --- (30/11) Links del menú sin "#" en la dirección: se desplaza a la sección pero la barra queda topiconstruction.com --- */
+(function(){
+  function clean(){ if(window.history && history.replaceState && window.location.hash){ history.replaceState(null, '', window.location.pathname + window.location.search); } }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('a[href^="#"]') : null;
+    if(!a) return;
+    var id = a.getAttribute('href').slice(1);
+    var el = (id && id !== 'top') ? document.getElementById(id) : null;
+    if(id && id !== 'top' && !el) return;
+    e.preventDefault();
+    if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); } else { window.scrollTo({top:0, behavior:'smooth'}); }
+    clean();
+  });
+  // si alguien entra con un link viejo tipo /#projects, va a la sección y despues se limpia la dirección
+  if(window.location.hash){ window.addEventListener('load', function(){ setTimeout(clean, 400); }); }
 })();
