@@ -123,66 +123,48 @@
     so.observe(statsEl);
   } else { runCounters(); }
 
-  /* --- carrusel de proyectos: loop infinito real con clones fantasma --- */
+  /* --- carrusel de proyectos: sin tarjetas repetidas; al final vuelve al primero --- */
   var track = document.getElementById('track');
-  var allSlides = track.querySelectorAll('.slide-card');          // incluye los 2 clones (extremos)
-  var realCards = track.querySelectorAll('.slide-card:not([data-clone])');
+  var realCards = track.querySelectorAll('.slide-card');
   var dots = document.getElementById('dots');
-  var n = realCards.length;               // proyectos reales (4)
-  var curReal = 0;                        // indice real activo (0..n-1)
-  var animating = false;
-  function domPos(domIdx){ return allSlides[domIdx].offsetLeft - track.offsetLeft; }
-  function jumpInstant(domIdx){ track.scrollTo({left: domPos(domIdx), behavior:'auto'}); }
-  function scrollToDom(domIdx, cb){
-    track.scrollTo({left: domPos(domIdx), behavior: reduce ? 'auto' : 'smooth'});
-    if(reduce){ cb(); return; }
-    setTimeout(cb, 460); // duracion aprox. del scroll smooth
+  var n = realCards.length;
+  var curReal = 0;
+  function posOf(i){ return realCards[i].offsetLeft - track.offsetLeft; }
+  function goTo(i){
+    curReal = (i + n) % n;
+    track.scrollTo({left: posOf(curReal), behavior: reduce ? 'auto' : 'smooth'});
+    updateDots();
   }
   function updateDots(){
     dots.querySelectorAll('button').forEach(function(d,k){ d.classList.toggle('on', k === curReal); });
   }
   realCards.forEach(function(_, i){
     var b = document.createElement('button');
-    b.setAttribute('aria-label','Proyecto ' + (i+1));
+    b.setAttribute('aria-label','Project ' + (i+1));
     if(i === 0) b.classList.add('on');
-    b.addEventListener('click', function(){
-      if(animating || i === curReal) return;
-      animating = true;
-      scrollToDom(i + 1, function(){ curReal = i; updateDots(); animating = false; });
-    });
+    b.addEventListener('click', function(){ goTo(i); });
     dots.appendChild(b);
   });
-  function step(dir){
-    if(animating) return;
-    animating = true;
-    if(dir === 1){
-      if(curReal === n - 1){
-        // desliza hacia el clon del primero, y al llegar salta invisible al real 0
-        scrollToDom(n + 1, function(){ jumpInstant(1); curReal = 0; updateDots(); animating = false; });
-      } else {
-        var t = curReal + 1;
-        scrollToDom(t + 1, function(){ curReal = t; updateDots(); animating = false; });
-      }
-    } else {
-      if(curReal === 0){
-        // desliza hacia el clon del ultimo, y al llegar salta invisible al real n-1
-        scrollToDom(0, function(){ jumpInstant(n); curReal = n - 1; updateDots(); animating = false; });
-      } else {
-        var t2 = curReal - 1;
-        scrollToDom(t2 + 1, function(){ curReal = t2; updateDots(); animating = false; });
-      }
-    }
-  }
+  // si la persona desliza con el dedo, los puntitos siguen a la tarjeta visible
+  var scrollT;
+  track.addEventListener('scroll', function(){
+    clearTimeout(scrollT);
+    scrollT = setTimeout(function(){
+      var best = 0, bestD = Infinity;
+      realCards.forEach(function(c,i){ var d = Math.abs(posOf(i) - track.scrollLeft); if(d < bestD){ bestD = d; best = i; } });
+      curReal = best; updateDots();
+    }, 120);
+  }, {passive:true});
   var trackTimer;
-  function startAutoplay(){ if(reduce) return; clearInterval(trackTimer); trackTimer = setInterval(function(){ step(1); }, 4200); }
+  function startAutoplay(){ if(reduce) return; clearInterval(trackTimer); trackTimer = setInterval(function(){ goTo(curReal + 1); }, 4200); }
   function stopAutoplay(){ clearInterval(trackTimer); }
-  document.getElementById('prev').addEventListener('click', function(){ step(-1); startAutoplay(); });
-  document.getElementById('next').addEventListener('click', function(){ step(1); startAutoplay(); });
+  document.getElementById('prev').addEventListener('click', function(){ goTo(curReal - 1); startAutoplay(); });
+  document.getElementById('next').addEventListener('click', function(){ goTo(curReal + 1); startAutoplay(); });
   dots.addEventListener('click', function(){ startAutoplay(); });
   track.addEventListener('mouseenter', stopAutoplay);
   track.addEventListener('mouseleave', startAutoplay);
   track.addEventListener('touchstart', stopAutoplay, {passive:true});
-  jumpInstant(1); // arranca posicionado en el proyecto real 0 (oculta el clon del ultimo a la izquierda)
+  track.scrollLeft = 0;
   updateDots();
   startAutoplay();
 

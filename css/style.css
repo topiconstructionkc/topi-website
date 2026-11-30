@@ -1238,3 +1238,8 @@ body footer.site-footer .social-link:hover{background:transparent; transform:tra
 
 /* ---- (14/10) Etiquetas de ciudad de la grilla: una sola línea, sin salirse de la tarjeta ("North Kansas City") ---- */
 body .proj-card .pc-loc{white-space:nowrap; font-size:clamp(11px,1vw,15px) !important; letter-spacing:.04em; padding:6px 11px; max-width:calc(100% - 20px); overflow:hidden; text-overflow:ellipsis;}
+
+/* ===== Lanzamiento 30/11: logo del menú con "& REMODELING" chico en segunda línea ===== */
+body .topbar .logo-text{line-height:1.0 !important;}
+body .topbar .logo-text .logo-amp{display:block; font-style:normal; font-weight:500; font-size:10.5px !important; letter-spacing:.32em; color:#B07D22 !important; -webkit-text-fill-color:#B07D22 !important; margin-top:3px;}
+@media (max-width:560px){ body .topbar .logo-text .logo-amp{font-size:9.5px !important; letter-spacing:.28em;} }
