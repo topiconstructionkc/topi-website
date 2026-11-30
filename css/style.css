@@ -1258,3 +1258,10 @@ body .topbar .logo-text .logo-amp{display:block; font-style:normal; font-weight:
   body .hero-photo h1{font-size:clamp(44px, min(5.9vw, 10.5vh), 84px) !important;}
   body .hero-photo .hero-body{padding-bottom:clamp(36px, 9vh, 147px) !important;}
 }
+
+/* ===== (30/11) Escritorio: franja de zonas sin el azul, como en el celular (fondo blanco, letras azules, debajo de la foto). Para revertir, borrar este bloque. ===== */
+@media (min-width:601px){
+  body .hero-photo .hero-meta::before{background:#FFFFFF !important; backdrop-filter:none !important; border:0 !important;}
+  body .hero-photo .hero-meta .meta-track > div{color:#1D3D6E !important; text-shadow:none !important; padding:6px 70px !important; line-height:1.2 !important; font-size:16px !important;}
+  body .hero-photo .hero-meta .meta-track{padding:4px 0 !important;}
+}
