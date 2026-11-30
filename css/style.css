@@ -1243,3 +1243,18 @@ body .proj-card .pc-loc{white-space:nowrap; font-size:clamp(11px,1vw,15px) !impo
 body .topbar .logo-text{line-height:1.0 !important;}
 body .topbar .logo-text .logo-amp{display:block; font-style:normal; font-weight:500; font-size:10.5px !important; letter-spacing:.32em; color:#B07D22 !important; -webkit-text-fill-color:#B07D22 !important; margin-top:3px;}
 @media (max-width:560px){ body .topbar .logo-text .logo-amp{font-size:9.5px !important; letter-spacing:.28em;} }
+
+/* ===== (30/11) Escritorio: la portada entra entera en pantalla (se ve la franja de zonas sin bajar) y las zonas se mueven como en el celular. Para revertir, borrar este bloque. ===== */
+@media (min-width:601px){
+  body .hero-photo .hero-meta{display:block !important; padding:0 !important;}
+  body .hero-photo .hero-meta .meta-track{display:flex !important; width:max-content; animation:topiMeta 40s linear infinite;}
+  body .hero-photo .hero-meta .meta-dup{display:block !important;}
+  body .hero-photo .hero-meta .meta-track > div{flex:0 0 auto; padding:16px 70px !important; white-space:nowrap;}
+}
+@media (max-width:600px){ body .hero-photo .hero-meta .meta-track{animation-duration:32s;} }
+@media (prefers-reduced-motion:reduce){ body .hero-photo .hero-meta .meta-track{animation:none !important;} }
+@media (min-width:901px){
+  body section.hero.hero-photo{min-height:min(calc(100vh - 74px), 880px) !important;}
+  body .hero-photo h1{font-size:clamp(44px, min(5.9vw, 10.5vh), 84px) !important;}
+  body .hero-photo .hero-body{padding-bottom:clamp(36px, 9vh, 147px) !important;}
+}
